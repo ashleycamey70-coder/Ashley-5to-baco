@@ -1,0 +1,276 @@
+ // ============ BLOQUES DINÁMICOS ============
+
+function experienciaBlock(id) {
+  return `
+    <div class="entry-block" id="block-${id}">
+      <button class="btn-remove" onclick="removeBlock('block-${id}')">✕</button>
+      <div class="grid-2" style="margin-bottom:.8rem">
+        <div class="field"><label>Empresa</label><input class="exp-empresa" type="text" placeholder="Nombre de la empresa"></div>
+        <div class="field"><label>Cargo</label><input class="exp-cargo" type="text" placeholder="Tu puesto"></div>
+        <div class="field"><label>Fecha Inicio</label><input class="exp-inicio" type="text" placeholder="Ene 2022"></div>
+        <div class="field"><label>Fecha Fin</label><input class="exp-fin" type="text" placeholder="Presente"></div>
+      </div>
+      <div class="field"><label>Descripción</label><textarea class="exp-desc" placeholder="Responsabilidades y logros..."></textarea></div>
+    </div>`;
+}
+
+function educacionBlock(id) {
+  return `
+    <div class="entry-block" id="block-${id}">
+      <button class="btn-remove" onclick="removeBlock('block-${id}')">✕</button>
+      <div class="grid-2">
+        <div class="field"><label>Institución</label><input class="edu-inst" type="text" placeholder="Universidad / Instituto"></div>
+        <div class="field"><label>Título / Carrera</label><input class="edu-titulo" type="text" placeholder="Ej: Ingeniería en Sistemas"></div>
+        <div class="field"><label>Año Inicio</label><input class="edu-inicio" type="text" placeholder="2018"></div>
+        <div class="field"><label>Año Fin</label><input class="edu-fin" type="text" placeholder="2022"></div>
+      </div>
+    </div>`;
+}
+
+function idiomaBlock(id) {
+  return `
+    <div class="entry-block" id="block-${id}">
+      <button class="btn-remove" onclick="removeBlock('block-${id}')">✕</button>
+      <div class="grid-2">
+        <div class="field"><label>Idioma</label><input class="idioma-nombre" type="text" placeholder="Inglés"></div>
+        <div class="field"><label>Nivel</label>
+          <select class="idioma-nivel">
+            <option>Básico</option>
+            <option>Intermedio</option>
+            <option>Avanzado</option>
+            <option>Nativo</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+}
+
+let counter = 0;
+
+function addEntry(containerId, blockFn) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.innerHTML = blockFn(counter++);
+  container.appendChild(div.firstElementChild);
+}
+
+function removeBlock(id) {
+  document.getElementById(id)?.remove();
+}
+
+// ============ RECOLECTAR DATOS ============
+
+function getData() {
+  const experiencias = [...document.querySelectorAll('#experiencia-list .entry-block')].map(b => ({
+    empresa: b.querySelector('.exp-empresa')?.value || '',
+    cargo:   b.querySelector('.exp-cargo')?.value   || '',
+    inicio:  b.querySelector('.exp-inicio')?.value  || '',
+    fin:     b.querySelector('.exp-fin')?.value     || '',
+    desc:    b.querySelector('.exp-desc')?.value    || '',
+  }));
+
+  const educaciones = [...document.querySelectorAll('#educacion-list .entry-block')].map(b => ({
+    inst:   b.querySelector('.edu-inst')?.value   || '',
+    titulo: b.querySelector('.edu-titulo')?.value || '',
+    inicio: b.querySelector('.edu-inicio')?.value || '',
+    fin:    b.querySelector('.edu-fin')?.value    || '',
+  }));
+
+  const idiomas = [...document.querySelectorAll('#idiomas-list .entry-block')].map(b => ({
+    nombre: b.querySelector('.idioma-nombre')?.value || '',
+    nivel:  b.querySelector('.idioma-nivel')?.value  || '',
+  }));
+
+  return {
+    nombre:      document.getElementById('nombre').value,
+    titulo:      document.getElementById('titulo').value,
+    email:       document.getElementById('email').value,
+    telefono:    document.getElementById('telefono').value,
+    ubicacion:   document.getElementById('ubicacion').value,
+    linkedin:    document.getElementById('linkedin').value,
+    resumen:     document.getElementById('resumen').value,
+    habilidades: document.getElementById('habilidades').value
+                   .split(',').map(s => s.trim()).filter(Boolean),
+    experiencias,
+    educaciones,
+    idiomas
+  };
+}
+
+// ============ CONSTRUIR HTML DEL CV ============
+
+function buildCVHTML(d) {
+  const expHTML = d.experiencias.map(e => `
+    <div class="cv-entry">
+      <div class="cv-entry-title">${e.cargo} — <span style="color:#c45c3a">${e.empresa}</span></div>
+      <div class="cv-entry-sub">${e.inicio}${e.fin ? ' – ' + e.fin : ''}</div>
+      ${e.desc ? `<div class="cv-entry-desc">${e.desc}</div>` : ''}
+    </div>`).join('');
+
+  const eduHTML = d.educaciones.map(e => `
+    <div class="cv-entry">
+      <div class="cv-entry-title">${e.titulo}</div>
+      <div class="cv-entry-sub">${e.inst} · ${e.inicio}${e.fin ? ' – ' + e.fin : ''}</div>
+    </div>`).join('');
+
+  const skillsHTML  = d.habilidades.map(s => `<span class="cv-skill-tag">${s}</span>`).join('');
+  const idiomasHTML = d.idiomas.map(i => `<span class="cv-skill-tag">${i.nombre} · ${i.nivel}</span>`).join('');
+  const contact     = [d.email, d.telefono, d.ubicacion, d.linkedin].filter(Boolean).join(' · ');
+
+  return `
+    <div class="cv-header">
+      <div class="cv-name">${d.nombre || 'Tu Nombre'}</div>
+      ${d.titulo  ? `<div class="cv-title">${d.titulo}</div>`      : ''}
+      ${contact   ? `<div class="cv-contact">${contact}</div>`     : ''}
+    </div>
+    ${d.resumen   ? `<div class="cv-section"><div class="cv-section-title">Perfil Profesional</div><div class="cv-summary">${d.resumen}</div></div>` : ''}
+    ${expHTML     ? `<div class="cv-section"><div class="cv-section-title">Experiencia Laboral</div>${expHTML}</div>` : ''}
+    ${eduHTML     ? `<div class="cv-section"><div class="cv-section-title">Educación</div>${eduHTML}</div>` : ''}
+    ${skillsHTML  ? `<div class="cv-section"><div class="cv-section-title">Habilidades</div><div class="cv-skills">${skillsHTML}</div></div>` : ''}
+    ${idiomasHTML ? `<div class="cv-section"><div class="cv-section-title">Idiomas</div><div class="cv-skills">${idiomasHTML}</div></div>` : ''}
+  `;
+}
+
+// ============ VISTA PREVIA ============
+
+function showPreview() {
+  document.getElementById('cv-preview').innerHTML = buildCVHTML(getData());
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+// ============ GENERAR Y DESCARGAR PDF ============
+
+async function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const d   = getData();
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  const pageW    = 210;
+  const margin   = 18;
+  const contentW = pageW - margin * 2;
+  let y = 20;
+
+  const checkPage = (needed = 10) => {
+    if (y + needed > 280) { doc.addPage(); y = 20; }
+  };
+
+  // Encabezado dorado
+  doc.setFillColor(232, 201, 109);
+  doc.rect(0, 0, pageW, 38, 'F');
+
+  // Nombre
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(13, 13, 13);
+  doc.text(d.nombre || 'Tu Nombre', margin, 16);
+
+  // Título profesional
+  if (d.titulo) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(196, 92, 58);
+    doc.text(d.titulo, margin, 24);
+  }
+
+  // Contacto
+  const contact = [d.email, d.telefono, d.ubicacion, d.linkedin].filter(Boolean).join('  ·  ');
+  if (contact) {
+    doc.setFontSize(8.5);
+    doc.setTextColor(60, 60, 60);
+    doc.text(contact, margin, 33);
+  }
+
+  y = 48;
+
+  // Helpers
+  const sectionTitle = (title) => {
+    checkPage(12);
+    doc.setFillColor(13, 13, 13);
+    doc.rect(margin, y, contentW, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(232, 201, 109);
+    doc.text(title.toUpperCase(), margin + 3, y + 5);
+    y += 11;
+  };
+
+  const bodyText = (text, indent = 0, size = 9.5) => {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(size);
+    doc.setTextColor(60, 60, 60);
+    const lines = doc.splitTextToSize(text, contentW - indent);
+    checkPage(lines.length * 5 + 3);
+    doc.text(lines, margin + indent, y);
+    y += lines.length * 5 + 2;
+  };
+
+  const boldText = (text, size = 10) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(size);
+    doc.setTextColor(30, 30, 30);
+    checkPage(8);
+    doc.text(text, margin, y);
+    y += 6;
+  };
+
+  const subText = (text) => {
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8.5);
+    doc.setTextColor(140, 140, 140);
+    doc.text(text, margin, y);
+    y += 5;
+  };
+
+  // Secciones
+  if (d.resumen) {
+    sectionTitle('Perfil Profesional');
+    bodyText(d.resumen);
+    y += 3;
+  }
+
+  if (d.experiencias.length > 0) {
+    sectionTitle('Experiencia Laboral');
+    d.experiencias.forEach(e => {
+      checkPage(18);
+      boldText(`${e.cargo}${e.empresa ? ' — ' + e.empresa : ''}`);
+      if (e.inicio || e.fin) subText(`${e.inicio}${e.fin ? ' – ' + e.fin : ''}`);
+      if (e.desc) bodyText(e.desc, 2);
+      y += 2;
+    });
+    y += 2;
+  }
+
+  if (d.educaciones.length > 0) {
+    sectionTitle('Educación');
+    d.educaciones.forEach(e => {
+      checkPage(14);
+      boldText(e.titulo);
+      subText(`${e.inst}${(e.inicio || e.fin) ? ' · ' + e.inicio + (e.fin ? ' – ' + e.fin : '') : ''}`);
+      y += 2;
+    });
+    y += 2;
+  }
+
+  if (d.habilidades.length > 0) {
+    sectionTitle('Habilidades');
+    bodyText(d.habilidades.join('  ·  '));
+    y += 3;
+  }
+
+  if (d.idiomas.length > 0) {
+    sectionTitle('Idiomas');
+    bodyText(d.idiomas.map(i => `${i.nombre} (${i.nivel})`).join('  ·  '));
+  }
+
+  const filename = (d.nombre || 'curriculum').toLowerCase().replace(/\s+/g, '_') + '_cv.pdf';
+  doc.save(filename);
+}
+
+// ============ INICIALIZAR ============
+addEntry('experiencia-list', experienciaBlock);
+addEntry('educacion-list', educacionBlock);
+addEntry('idiomas-list', idiomaBlock);

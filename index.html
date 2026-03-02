@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Currículum</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">CV<span>Gen</span></div>
+    <p>Formulario Dinámico · Generador de Currículum PDF</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- DATOS PERSONALES -->
+  <div class="section-card">
+    <div class="section-title">01 — Datos Personales</div>
+    <div class="grid-2">
+      <div class="field"><label>Nombre Completo</label><input id="nombre" type="text" placeholder="Ej: María López"></div>
+      <div class="field"><label>Título Profesional</label><input id="titulo" type="text" placeholder="Ej: Desarrolladora Full Stack"></div>
+      <div class="field"><label>Email</label><input id="email" type="email" placeholder="correo@email.com"></div>
+      <div class="field"><label>Teléfono</label><input id="telefono" type="text" placeholder="+56 9 1234 5678"></div>
+      <div class="field"><label>Ciudad / País</label><input id="ubicacion" type="text" placeholder="Santiago, Chile"></div>
+      <div class="field"><label>LinkedIn / Portfolio</label><input id="linkedin" type="text" placeholder="linkedin.com/in/usuario"></div>
+    </div>
+    <div class="grid-1" style="margin-top:1rem">
+      <div class="field"><label>Resumen Profesional</label><textarea id="resumen" placeholder="Breve descripción de tu perfil..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- EXPERIENCIA -->
+  <div class="section-card">
+    <div class="section-title">02 — Experiencia Laboral</div>
+    <div id="experiencia-list"></div>
+    <button class="btn-add" onclick="addEntry('experiencia-list', experienciaBlock)">+ Agregar Experiencia</button>
+  </div>
+
+  <!-- EDUCACIÓN -->
+  <div class="section-card">
+    <div class="section-title">03 — Educación</div>
+    <div id="educacion-list"></div>
+    <button class="btn-add" onclick="addEntry('educacion-list', educacionBlock)">+ Agregar Educación</button>
+  </div>
+
+  <!-- HABILIDADES -->
+  <div class="section-card">
+    <div class="section-title">04 — Habilidades</div>
+    <div class="field">
+      <label>Habilidades (separadas por coma)</label>
+      <textarea id="habilidades" placeholder="HTML, CSS, JavaScript, Git..."></textarea>
+    </div>
+  </div>
+
+  <!-- IDIOMAS -->
+  <div class="section-card">
+    <div class="section-title">05 — Idiomas</div>
+    <div id="idiomas-list"></div>
+    <button class="btn-add" onclick="addEntry('idiomas-list', idiomaBlock)">+ Agregar Idioma</button>
+  </div>
+
+</div>
+
+<div class="actions">
+  <button class="btn-preview" onclick="showPreview()">👁 Vista Previa</button>
+  <button class="btn-download" onclick="downloadPDF()">⬇ Descargar PDF</button>
+</div>
+
+<!-- MODAL PREVIEW -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕ Cerrar</button>
+    <div id="cv-preview"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
